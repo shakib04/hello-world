@@ -1,19 +1,87 @@
+
 plugins {
-    id 'java'
+    id 'java-library'
+    id 'maven-publish'
+    id 'org.jreleaser' version '1.27.0'
 }
 
-group = 'org.example'
-version = '1.0-SNAPSHOT'
+group = 'io.github.shakib04'
+version = '1.0.0'
 
-repositories {
-    mavenCentral()
+java {
+    withSourcesJar()
+    withJavadocJar()
 }
 
-dependencies {
-    testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'io.github.shakib04'
+            artifactId = 'hello-world'
+            version = '1.0.0'
+
+            from components.java
+
+            pom {
+                name = 'Hello World'
+                description = 'A simple Hello World Java library'
+                url = 'https://github.com/shakib04/hello-world'
+
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+
+                developers {
+                    developer {
+                        id = 'shakib04'
+                        name = 'Shakib'
+                        email = 'shakibjoy04@gmail.com'
+                    }
+                }
+
+                scm {
+                    connection = 'scm:git:https://github.com/shakib04/hello-world.git'
+                    developerConnection = 'scm:git:ssh://github.com/shakib04/hello-world.git'
+                    url = 'https://github.com/shakib04/hello-world'
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            url = layout.buildDirectory.dir('staging-deploy')
+        }
+    }
 }
 
-test {
-    useJUnitPlatform()
+jreleaser {
+
+    release {
+        github {
+            skipRelease = true
+        }
+    }
+
+    signing {
+        pgp {
+            active = 'ALWAYS'
+            armored = true
+        }
+    }
+
+    deploy {
+        maven {
+            mavenCentral {
+                sonatype {
+                    active = 'ALWAYS'
+                    url = 'https://central.sonatype.com/api/v1/publisher'
+                    stagingRepository('build/staging-deploy')
+                }
+            }
+        }
+    }
 }
